@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -224,11 +223,7 @@
 
     // Cloudflare secure MQTT WebSocket address
     const broker =
-      "wss://completion-violations-current-ann.trycloudflare.com"
-
-    // Raspberry Pi MQTT authentication
-    const MQTT_USERNAME = "phonegps";
-    const MQTT_PASSWORD = "1234";
+      "wss://completion-violations-current-ann.trycloudflare.com";
 
     // MQTT topic
     const GPS_TOPIC = "motorcycle/gps";
@@ -251,12 +246,10 @@
         return;
       }
 
-      // Only request when website is visible
       if (document.visibilityState !== "visible") {
         return;
       }
 
-      // Avoid requesting another lock if already active
       if (wakeLock && !wakeLock.released) {
         return;
       }
@@ -273,7 +266,6 @@
 
           wakeLock = null;
 
-          // Try again if GPS tracking is still active
           if (
             watchId !== undefined &&
             document.visibilityState === "visible"
@@ -284,9 +276,7 @@
         });
 
       } catch (error) {
-
         console.error("Wake Lock error:", error);
-
       }
     }
 
@@ -297,13 +287,11 @@
         document.visibilityState === "visible" &&
         watchId !== undefined
       ) {
-
         requestScreenWakeLock();
-
       }
 
     });
-    
+
     function connectMQTT() {
 
       if (client) {
@@ -312,13 +300,11 @@
 
       updateStatus("Connecting to Raspberry Pi...", "#eab308");
 
+      // Anonymous MQTT connection
       client = mqtt.connect(broker, {
 
         clientId: "phone_gps_" +
           Math.random().toString(16).slice(2),
-
-        username: MQTT_USERNAME,
-        password: MQTT_PASSWORD,
 
         protocolVersion: 4,
         clean: true,
@@ -337,6 +323,7 @@
 
       client.on("error", (error) => {
         updateStatus("MQTT error: " + error.message, "#ef4444");
+        console.error("MQTT error:", error);
       });
 
       client.on("close", () => {
